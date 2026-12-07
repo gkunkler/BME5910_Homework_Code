@@ -1,0 +1,82 @@
+% Photoacoustic signal from a homogeneously heated slab
+% Use SI units
+clear all
+
+v_s    = 1500;        % speed of sound (m/s)
+p_0    = 1;           % initial pressure
+d     = 1E-3;        % slab thickness (m)
+dhalf = d/2;
+zmax  = 2;
+z     = linspace(-z_max, z_max, 1000)*d;
+num_t = 8;
+t     = linspace(0,z_max*d/v_s,num_t);
+
+
+
+[z_delta, t_delta] = meshgrid(z, t);
+p_delta = p_0/2*(rect((z_delta + v_s*t_delta)/d)+rect((z_delta - v_s*t_delta)/d));
+
+v = VideoWriter('slab_delta.mp4', 'MPEG-4');
+v.FrameRate = 2;
+open(v);
+figure;
+plot_handle = plot(z_delta(1,:), p_delta(1,:));
+xlim([-z_max*d,z_max])
+ylim([-0.5,p_0*1.5])
+writeVideo(v, getframe(gcf));
+
+for i = 2:num_t
+    plot_handle.XData = z_delta(i,:);
+    plot_handle.YData = p_delta(i,:);
+    drawnow;
+    writeVideo(v, getframe(gcf));
+end
+close(v);
+
+function out = rect(x)
+
+out = abs(x) < 1/2;
+
+end
+% 
+% figure(1)
+% clf
+% i_axis = 1;
+% 
+% 
+% 
+% for t = [0:1/2:1, 2]*dhalf/vs
+%     % Forward- and backward-propagating partial pressures
+%     ppos = p0/2 .* heaviside(z - (-dhalf + vs*t)) .* heaviside(dhalf + vs*t - z);
+%     pneg = p0/2 .* heaviside(z - (-dhalf - vs*t)) .* heaviside(dhalf - vs*t - z);
+%     p    = ppos + pneg;
+% 
+%     % Left column: partial pressures
+%     subplot(4, 2, i_axis, 'align')
+%     plot(z/d, ppos/p0, 'k-', z/d, pneg/p0, 'k--')
+%     tick = [.015 .025];
+%     set(0, 'DefaultAxesTickLength', tick)
+%     title(['\itt\rm = ', num2str(vs*t/d), ' \itd\rm/\itv_s'])
+%     axis([-zmax, zmax, 0, 1.1])
+%     if (i_axis == 7)
+%         xlabel('\itz\rm/\itd')
+%     end
+%     ylabel('Partial pressures/\it{p}\rm_0')
+%     if (i_axis == 1)
+%         legend('\itp\rm_+', '\itp\rm_-')
+%     end
+%     i_axis = i_axis + 1;
+% 
+%     % Right column: total pressure
+%     subplot(4, 2, i_axis, 'align')
+%     plot(z/d, p/p0, 'k-')
+%     tick = [.015 .025];
+%     set(0, 'DefaultAxesTickLength', tick)
+%     title(['\itt\rm = ', num2str(vs*t/d), ' \itd\rm/\itv_s'])
+%     axis([-zmax, zmax, 0, 1.1])
+%     if (i_axis == 8)
+%         xlabel('\itz\rm/\itd')
+%     end
+%     ylabel('Total pressure/\it{p}\rm_0')
+%     i_axis = i_axis + 1;
+% end
